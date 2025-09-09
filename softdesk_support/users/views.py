@@ -1,10 +1,8 @@
 from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied
-from django.contrib.auth import get_user_model
+from users.models import User
 
 from users.serializers import UserSerializer
-
-User = get_user_model()
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -31,7 +29,9 @@ class UserViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         # Age verification before creation
-        if serializer.validated_data.get("age", 0) < 15:
+        user = User(**serializer.validated_data)
+
+        if user.age() is not None and user.age() < 15:
             raise PermissionDenied("Vous devez avoir au moins 15 ans.")
 
         serializer.save()
