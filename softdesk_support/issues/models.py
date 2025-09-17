@@ -29,7 +29,9 @@ class Issue(models.Model):
     description = models.TextField()
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="issues")
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="issues_created")
-    assignee = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="issues_assigned")
+    assignee = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="issues_assigned"
+        )
 
     priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default="LOW")
     tag = models.CharField(max_length=10, choices=TAG_CHOICES, default="TASK")

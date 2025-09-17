@@ -10,4 +10,5 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='refresh_token'),
     path("api/", include("users.urls")),
     path("api/", include("projects.urls")),
+    path("api/", include("issues.urls")),
 ]
