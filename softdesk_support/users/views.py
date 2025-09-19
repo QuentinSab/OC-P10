@@ -2,7 +2,7 @@ from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied
 from users.models import User
 
-from users.serializers import UserSerializer
+from users.serializers import UserSerializer, UserListSerializer
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -35,3 +35,9 @@ class UserViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Vous devez avoir au moins 15 ans.")
 
         serializer.save()
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return UserListSerializer
+
+        return UserSerializer

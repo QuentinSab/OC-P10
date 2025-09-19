@@ -1,10 +1,10 @@
 from rest_framework import serializers
 from users.models import User
-from issues.models import Issue
+from issues.models import Issue, Comment
 
 
 class IssueSerializer(serializers.ModelSerializer):
-    author = serializers.ReadOnlyField(source="author.username")
+    author = serializers.ReadOnlyField(source="author.id")
     assignee = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), allow_null=True)
     project = serializers.ReadOnlyField(source="project.title")
 
@@ -21,4 +21,39 @@ class IssueSerializer(serializers.ModelSerializer):
             "tag",
             "status",
             "created_time",
+        ]
+
+
+class IssueListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Issue
+        fields = [
+            "id",
+            "title",
+            "project",
+        ]
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.ReadOnlyField(source="author.username")
+    issue = serializers.ReadOnlyField(source="issue.title")
+
+    class Meta:
+        model = Comment
+        fields = [
+            "uuid",
+            "description",
+            "author",
+            "issue",
+            "created_time",
+        ]
+
+
+class CommentListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Issue
+        fields = [
+            "uuid",
+            "description",
+            "author",
         ]

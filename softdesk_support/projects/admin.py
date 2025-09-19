@@ -4,11 +4,11 @@ from projects.models import Project, Contributor
 
 
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "type")
+    list_display = ("title", "id", "author", "type")
 
 
 class ContributorAdmin(admin.ModelAdmin):
-    list_display = ("user", "project")
+    list_display = ("user", "id", "project")
 
 
 admin.site.register(Project, ProjectAdmin)

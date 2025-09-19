@@ -30,3 +30,12 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_age(self, obj):
         return obj.age()
+
+
+class UserListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "username",
+        ]

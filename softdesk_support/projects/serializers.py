@@ -3,7 +3,7 @@ from projects.models import Project, Contributor
 
 
 class ProjectSerializer(serializers.ModelSerializer):
-    author = serializers.ReadOnlyField(source="author.username")
+    author = serializers.ReadOnlyField(source="author.id")
 
     class Meta:
         model = Project
@@ -17,9 +17,18 @@ class ProjectSerializer(serializers.ModelSerializer):
         ]
 
 
+class ProjectListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Project
+        fields = [
+            "id",
+            "title",
+        ]
+
+
 class ContributorSerializer(serializers.ModelSerializer):
-    user = serializers.ReadOnlyField(source="user.username")
-    project = serializers.ReadOnlyField(source="project.title")
+    user = serializers.ReadOnlyField(source="user.id")
+    project = serializers.ReadOnlyField(source="project.id")
 
     class Meta:
         model = Contributor

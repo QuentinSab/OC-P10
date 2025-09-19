@@ -4,24 +4,9 @@ from rest_framework.exceptions import PermissionDenied
 from issues.models import Issue, Comment
 from projects.models import Project, Contributor
 
-from issues.serializers import IssueSerializer
+from issues.serializers import IssueSerializer, IssueListSerializer, CommentSerializer, CommentListSerializer
 
-from projects.views import IsAuthorOrReadOnly
-
-
-class IsProjectContributor(permissions.BasePermission):
-    def has_object_permission(self, request, view, obj):
-
-        if isinstance(obj, Project):
-            project = obj
-        elif isinstance(obj, Issue):
-            project = obj.project
-        elif isinstance(obj, Comment):
-            project = obj.issue.project
-        else:
-            return False
-
-        return Contributor.objects.filter(project=project, user=request.user).exists()
+from permissions.permissions import IsAuthorOrReadOnly, IsProjectContributor
 
 
 class IssueViewSet(viewsets.ModelViewSet):
@@ -37,4 +22,35 @@ class IssueViewSet(viewsets.ModelViewSet):
         if not Contributor.objects.filter(user=self.request.user, project=project).exists():
             raise PermissionDenied("Vous n'êtes pas contributeur de ce projet.")
 
+        # Verify assignee is contributor (if defined)
+        assignee = serializer.validated_data.get("assignee")
+        if assignee and not Contributor.objects.filter(user=assignee, project=project).exists():
+            raise PermissionDenied("L'utilisateur assigné doit être contributeur du projet.")
+
         serializer.save(author=self.request.user, project=project)
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return IssueListSerializer
+        return IssueSerializer
+
+
+class CommentViewSet(viewsets.ModelViewSet):
+    queryset = Comment.objects.all()
+    serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
+
+    def perform_create(self, serializer):
+        issue_id = self.request.data.get("issue")
+        issue = Issue.objects.get(id=issue_id)
+
+        # Verify user is contributor
+        if not Contributor.objects.filter(user=self.request.user, project=issue.project).exists():
+            raise PermissionDenied("Vous n'êtes pas contributeur de ce projet.")
+
+        serializer.save(author=self.request.user, issue=issue)
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return CommentListSerializer
+        return CommentSerializer
