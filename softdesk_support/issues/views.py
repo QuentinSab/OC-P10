@@ -1,6 +1,8 @@
 from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied
 
+from django_filters.rest_framework import DjangoFilterBackend
+
 from issues.models import Issue, Comment
 from projects.models import Project, Contributor
 
@@ -13,6 +15,9 @@ class IssueViewSet(viewsets.ModelViewSet):
     queryset = Issue.objects.all()
     serializer_class = IssueSerializer
     permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
+
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['project', 'author', 'assignee', 'priority', 'tag', 'status']
 
     def get_queryset(self):
         user = self.request.user
@@ -47,6 +52,9 @@ class CommentViewSet(viewsets.ModelViewSet):
     queryset = Comment.objects.all()
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
+
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['author', 'issue']
 
     def perform_create(self, serializer):
         issue_id = self.request.data.get("issue")
