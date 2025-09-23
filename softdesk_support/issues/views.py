@@ -14,6 +14,14 @@ class IssueViewSet(viewsets.ModelViewSet):
     serializer_class = IssueSerializer
     permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
 
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff:
+            return Issue.objects.all()
+
+        # Return only issues where user is contributor
+        return Issue.objects.filter(project__contributors__user=user)
+
     def perform_create(self, serializer):
         project_id = self.request.data.get("project")
         project = Project.objects.get(id=project_id)

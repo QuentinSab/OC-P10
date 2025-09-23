@@ -51,7 +51,7 @@ class CommentSerializer(serializers.ModelSerializer):
 
 class CommentListSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Issue
+        model = Comment
         fields = [
             "uuid",
             "description",

@@ -3,6 +3,7 @@ from rest_framework.exceptions import PermissionDenied
 from users.models import User
 
 from users.serializers import UserSerializer, UserListSerializer
+from permissions.permissions import IsSelfOrStaff
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -25,7 +26,7 @@ class UserViewSet(viewsets.ModelViewSet):
         if self.action == "create":
             return [permissions.AllowAny()]
 
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), IsSelfOrStaff()]
 
     def perform_create(self, serializer):
         # Age verification before creation

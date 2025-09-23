@@ -4,6 +4,11 @@ from issues.models import Issue, Comment
 from projects.models import Project, Contributor
 
 
+class IsSelfOrStaff(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return request.user.is_staff or obj == request.user
+
+
 class IsAuthorOrReadOnly(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         # Authorize GET, HEAD, and OPTIONS
