@@ -12,23 +12,27 @@ from permissions.permissions import IsAuthorOrReadOnly, IsProjectContributor
 
 
 class IssueViewSet(viewsets.ModelViewSet):
-    queryset = Issue.objects.all()
     serializer_class = IssueSerializer
     permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
 
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['project', 'author', 'assignee', 'priority', 'tag', 'status']
+    filterset_fields = ["author", "assignee", "priority", "tag", "status"]
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_staff:
-            return Issue.objects.all()
+        project_id = self.kwargs.get("project_pk")
+        issues_queryset = Issue.objects.all().select_related("author", "assignee", "project")
 
-        # Return only issues where user is contributor
-        return Issue.objects.filter(project__contributors__user=user)
+        if project_id:
+            issues_queryset = issues_queryset.filter(project_id=project_id)
+
+        if user.is_staff:
+            return issues_queryset
+
+        return issues_queryset.filter(project__contributors__user=user)
 
     def perform_create(self, serializer):
-        project_id = self.request.data.get("project")
+        project_id = self.kwargs.get("project_pk") or self.request.data.get("project")
         project = Project.objects.get(id=project_id)
 
         # Verify user is contributor
@@ -49,15 +53,23 @@ class IssueViewSet(viewsets.ModelViewSet):
 
 
 class CommentViewSet(viewsets.ModelViewSet):
-    queryset = Comment.objects.all()
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated, IsAuthorOrReadOnly, IsProjectContributor]
 
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['author', 'issue']
 
+    def get_queryset(self):
+        comments_queryset = Comment.objects.all().select_related("author", "issue__project")
+
+        issue_id = self.kwargs.get("issue_pk")
+        if issue_id:
+            comments_queryset = comments_queryset.filter(issue_id=issue_id)
+
+        return comments_queryset
+
     def perform_create(self, serializer):
-        issue_id = self.request.data.get("issue")
+        issue_id = self.kwargs.get("issue_pk") or self.request.data.get("issue")
         issue = Issue.objects.get(id=issue_id)
 
         # Verify user is contributor

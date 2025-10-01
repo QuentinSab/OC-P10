@@ -13,11 +13,12 @@ class UserViewSet(viewsets.ModelViewSet):
         # Visibility permissions
         user = self.request.user
 
-        if user.is_staff:
-            return User.objects.all()
+        users_queryset = User.objects.all().prefetch_related("contributions__project")
 
+        if user.is_staff:
+            return users_queryset
         if user.is_authenticated:
-            return User.objects.filter(id=user.id)
+            return users_queryset.filter(id=user.id)
 
         return User.objects.none()
 
