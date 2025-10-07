@@ -32,3 +32,11 @@ class IsProjectContributor(permissions.BasePermission):
             return False
 
         return Contributor.objects.filter(project=project, user=request.user).exists()
+
+
+class IsContributorSelfOrReadOnly(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+
+        return obj.user == request.user

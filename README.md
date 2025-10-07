@@ -7,6 +7,7 @@ Users can create projects, add contributors, track issues, and comment on them.
 
 - Python3
 - pip or pipenv
+- A recent web browser
 
 ## Setup
 
@@ -20,7 +21,7 @@ Then move in the project directory with :
 
 	cd .\OC-P10\
 
-### 2. Installation with pip
+### 2.1 Installation with pip
 
 #### 1. Create a virtual environment
 
@@ -52,7 +53,7 @@ With the virtual environment activated, install the required packages listed in 
 
     pip install -r requirements.txt
 
-### 2. Installation with pipenv
+### 2.2 Installation with pipenv
 
 #### 1. Create a virtual environment
 
@@ -116,37 +117,37 @@ On an internet browser, go to the address :
 
 #### Users
 
-GET/POST /api/users/
-GET/PUT/PATCH/DELETE /api/users/{user_id}/
+    GET/POST /api/users/
+    GET/PUT/PATCH/DELETE /api/users/{user_id}/
 
 #### Projects
 
-GET/POST /api/projects/
-GET/PUT/PATCH/DELETE /api/projects/{project_id}/
+    GET/POST /api/projects/
+    GET/PUT/PATCH/DELETE /api/projects/{project_id}/
 
-GET/POST /api/projects/{project_id}/contributors/
-GET/PUT/PATCH/DELETE /api/projects/{project_id}/contributors/{contributor_id}/
+    GET/POST /api/projects/{project_id}/contributors/
+    GET/PUT/PATCH/DELETE /api/projects/{project_id}/contributors/{contributor_id}/
 
-GET/POST /api/projects/{project_id}/issues/
-GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/
+    GET/POST /api/projects/{project_id}/issues/
+    GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/
 
-GET/POST /api/projects/{project_id}/issues/{issue_id}/comments/
-GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_id}/
+    GET/POST /api/projects/{project_id}/issues/{issue_id}/comments/
+    GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_id}/
 
 #### Contributors
 
-GET/POST /api/contributors/
-GET/PUT/PATCH/DELETE /api/contributors/{contributor_id}/
+    GET/POST /api/contributors/
+    GET/PUT/PATCH/DELETE /api/contributors/{contributor_id}/
 
 #### Issues
 
-GET/POST /api/issues/
-GET/PUT/PATCH/DELETE /api/issues/{issue_id}/
+    GET/POST /api/issues/
+    GET/PUT/PATCH/DELETE /api/issues/{issue_id}/
 
 #### Comments
 
-GET/POST /api/comments/
-GET/PUT/PATCH/DELETE /api/comments/{comment_id}/
+    GET/POST /api/comments/
+    GET/PUT/PATCH/DELETE /api/comments/{comment_id}/
 
 ### 5. Administration interface
 
