@@ -1,0 +1,2346 @@
+{
+	"info": {
+		"_postman_id": "057aa247-f0d5-4f43-a2c4-10459656f124",
+		"name": "Softdesk API",
+		"description": "Collection of request to test API Softdesk Support.\n\nEndpoints :\n\n- Users :\n    \n    - GET/POST /api/users/\n        \n    - GET/PUT/PATCH/DELETE /api/users/{user_id}/\n        \n- Projects :\n    \n    - GET/POST /api/projects/\n        \n    - GET/PUT/PATCH/DELETE /api/projects/{project_id}/\n        \n- Contributors :\n    \n    - GET/POST /api/contributors/\n        \n    - GET/DELETE /api/contributors/{contributor_id}/\n        \n    - GET/POST /api/projects/{project_id}/contributors/\n        \n    - GET/DELETE /api/projects/{project_id}/contributors/{contributor_id}/\n        \n- Issues :\n    \n    - GET/POST /api/issues/\n        \n    - GET/PUT/PATCH/DELETE /api/issues/{issue_id}/\n        \n    - GET/POST /api/projects/{project_id}/issues/\n        \n    - GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/\n        \n- Comments :\n    \n    - GET/POST /api/comments/\n        \n    - GET/PUT/PATCH/DELETE /api/comments/{comment_id}/\n        \n    - GET/POST /api/projects/{project_id}/issues/{issue_id}/comments/\n        \n    - GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_id}/",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48142192",
+		"_collection_link": "https://quentinsab-6871275.postman.co/workspace/quentin's-Workspace~37b2f7e4-ee5a-4911-8bf2-fcab9142ddd8/collection/48142192-057aa247-f0d5-4f43-a2c4-10459656f124?action=share&source=collection_link&creator=48142192"
+	},
+	"item": [
+		{
+			"name": "Tokens",
+			"item": [
+				{
+					"name": "token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.expect(pm.response.code).to.eql(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Body contains access token \",() => {\r",
+									"    pm.expect(pm.response.text()).to.include(\"access\");\r",
+									"    pm.expect(pm.response.text()).to.include(\"refresh\");\r",
+									"});\r",
+									"\r",
+									"pm.environment.set(\"TOKEN\", pm.response.json().access);\r",
+									"pm.environment.set(\"REFRESH\", pm.response.json().refresh);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/token/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"token",
+								""
+							]
+						},
+						"description": "Return authentication and refresh tokens.\n\nFields :\n\n- username (str, required)\n    \n- password (str, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "refresh",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", () => {\r",
+									"  pm.expect(pm.response.code).to.eql(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Body contains access token \",() => {\r",
+									"    pm.expect(pm.response.text()).to.include(\"access\");\r",
+									"});\r",
+									"\r",
+									"pm.environment.set(\"TOKEN\", pm.response.json().access);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "refresh",
+									"value": "{{REFRESH}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/token/refresh/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"token",
+								"refresh",
+								""
+							]
+						},
+						"description": "Return authentication token."
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to obtain or refresh authentication token.\n\nEndpoints :\n\n- POST /api/token/\n    \n- POST /api/token/refresh/\n    \n\nFields :\n\n- username (str, required)\n    \n- password (str, required)"
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"user_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "{{email}}",
+									"type": "text"
+								},
+								{
+									"key": "first_name",
+									"value": "{{first_name}}",
+									"type": "text"
+								},
+								{
+									"key": "last_name",
+									"value": "{{last_name}}",
+									"type": "text"
+								},
+								{
+									"key": "birth_date",
+									"value": "{{birth_date}}",
+									"type": "text"
+								},
+								{
+									"key": "can_be_contacted",
+									"value": "{{can_be_contacted}}",
+									"type": "text"
+								},
+								{
+									"key": "can_data_be_shared",
+									"value": "{{can_data_be_shared}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								""
+							]
+						},
+						"description": "Create an user.\n\nFields :\n\n- username (str, required)\n    \n- password (str, required)\n    \n- email (str)\n    \n- first_name (str)\n    \n- last_name (str)\n    \n- birth_date (str, yyyy-mm-dd, required)\n    \n- can_be_contacted (bool)\n    \n- can_data_be_shared (bool)"
+					},
+					"response": []
+				},
+				{
+					"name": "users list",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								""
+							]
+						},
+						"description": "Retrieve the list of users. Only the authenticated user is retrieved if not staff."
+					},
+					"response": []
+				},
+				{
+					"name": "user detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/{{user_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific user identified by **user_id**.\n\nReturn 404 if authenticated user is not staff or **user_id.**\n\nFields :\n\n- user_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "user",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "{{email}}",
+									"type": "text"
+								},
+								{
+									"key": "first_name",
+									"value": "{{first_name}}",
+									"type": "text"
+								},
+								{
+									"key": "last_name",
+									"value": "{{last_name}}",
+									"type": "text"
+								},
+								{
+									"key": "birth_date",
+									"value": "{{birth_date}}",
+									"type": "text"
+								},
+								{
+									"key": "can_be_contacted",
+									"value": "{{can_be_contacted}}",
+									"type": "text"
+								},
+								{
+									"key": "can_data_be_shared",
+									"value": "{{can_data_be_shared}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/{{user_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific user identified by **user_id**.\n\nReturn 404 if authenticated user is not staff or **user_id.**\n\nFields :\n\n- username (str, required)\n    \n- password (str, required)\n    \n- email (str)\n    \n- first_name (str)\n    \n- last_name (str)\n    \n- birth_date (str, yyyy-mm-dd, required)\n    \n- can_be_contacted (bool)\n    \n- can_data_be_shared (bool)\n    \n- user_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "user",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "first_name",
+									"value": "{{first_name}}",
+									"type": "text"
+								},
+								{
+									"key": "last_name",
+									"value": "{{last_name}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/{{user_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific user identified by **user_id**.\n\nReturn 404 if authenticated user is not staff or **user_id.**\n\nFields :\n\n- first_name (str)\n    \n- last_name (str)\n    \n- user_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "user",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/users/{{user_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"users",
+								"{{user_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific user identified by **user_id**.\n\nReturn 404 if authenticated user is not staff or **user_id.**\n\nFields :\n\n- user_id (int, required)"
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to interact with users.\n\nEndpoints :\n\n- GET/POST /api/users/\n    \n- GET/PUT/PATCH/DELETE /api/users/{user_id}/\n    \n\nFields :\n\n- username (str, required)\n    \n- password (str, required)\n    \n- email (str)\n    \n- first_name (str)\n    \n- last_name (str)\n    \n- birth_date (str, yyyy-mm-dd, required)\n    \n- can_be_contacted (bool)\n    \n- can_data_be_shared (bool)\n    \n- user_id (int, required)"
+		},
+		{
+			"name": "Projects",
+			"item": [
+				{
+					"name": "project",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"project_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{project_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{project_description}}",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "{{type}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								""
+							]
+						},
+						"description": "Create a project.\n\nFields :\n\n- project_title (str, required)\n    \n- project_description (str)\n    \n- type (str, required)\n    \n\ntype : \\[BACK-END, FROND-END, iOS, ANDROID\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "projects",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								""
+							]
+						},
+						"description": "Retrieve the list of projects."
+					},
+					"response": []
+				},
+				{
+					"name": "project detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific project identified by **project_id**.\n\nFields :\n\n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "project",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{project_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{project_description}}",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "{{type}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific project identified by **project_id**.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- project_title (str, required)\n    \n- project_description (str)\n    \n- type (str, required)\n    \n- project_id (int, required)\n    \n\ntype : \\[BACK-END, FROND-END, iOS, ANDROID\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "project",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "type",
+									"value": "{{type}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific project identified by **project_id**.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- type (str, required)\n    \n- project_id (int, required)\n    \n\ntype : \\[BACK-END, FROND-END, iOS, ANDROID\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "project",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific project identified by **project_id**.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- project_id (int, required)"
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to interact with projects.\n\nEndpoints :\n\n- GET/POST /api/projects/\n    \n- GET/PUT/PATCH/DELETE /api/projects/{project_id}/\n    \n\nFields :\n\n- project_title (str, required)\n    \n- project_description (str)\n    \n- type (str, required)\n    \n- project_id (int, required)\n    \n\ntype : \\[BACK-END, FROND-END, iOS, ANDROID\\]"
+		},
+		{
+			"name": "Contributors",
+			"item": [
+				{
+					"name": "contributor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"contributor_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "project",
+									"value": "{{project_id}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/contributors/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"contributors",
+								""
+							]
+						},
+						"description": "Add authenticated user as a contributor to the project specified by project_id\n\nFields :\n\n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "contributors",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/contributors/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"contributors",
+								""
+							]
+						},
+						"description": "Retrieve the list of contributors."
+					},
+					"response": []
+				},
+				{
+					"name": "contributor detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/contributors/{{contributor_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"contributors",
+								"{{contributor_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific contributor identified by **contributor_id**.\n\nFields :\n\n- contributor_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "contributor",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/contributors/{{contributor_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"contributors",
+								"{{contributor_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific contributor identified by **contributo**r**_id**.\n\nReturn 403 if authenticated user is not the contributor**.**\n\nFields :\n\n- contributor_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/contributor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"contributor_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/contributors/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"contributors",
+								""
+							]
+						},
+						"description": "Add authenticated user as a contributor to the project specified by project_id\n\nFields :\n\n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/contributors",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/contributors/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"contributors",
+								""
+							]
+						},
+						"description": "Retrieve the list of contributors of the project specified by project_id.\n\nFields :\n\n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/contributor detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/contributors/{{contributor_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"contributors",
+								"{{contributor_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific contributor identified by **contributor_id** from a specific project identified by **project_id**.\n\nFields :\n\n- contributor_id (int, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/contributor",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/contributors/{{contributor_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"contributors",
+								"{{contributor_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific contributor identified by **contributo**r**_id** from a specific project identified by **project_id**..\n\nReturn 403 if authenticated user is not the contributor**.**\n\nFields :\n\n- contributor_id (int, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to interact with contributors.\n\nEndpoints :\n\n- GET/POST /api/contributors/\n    \n- GET/DELETE /api/contributors/{contributor_id}/\n    \n- GET/POST /api/projects/{project_id}/contributors/\n    \n- GET/DELETE /api/projects/{project_id}/contributors/{contributor_id}/\n    \n\nFields :\n\n- contributor_id (int, required)\n    \n- project_id (int, required)"
+		},
+		{
+			"name": "Issues",
+			"item": [
+				{
+					"name": "issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"issue_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{issue_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{issue_description}}",
+									"type": "text"
+								},
+								{
+									"key": "assignee",
+									"value": "{{assignee}}",
+									"type": "text"
+								},
+								{
+									"key": "project",
+									"value": "{{project_id}}",
+									"type": "text"
+								},
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "{{status}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								""
+							]
+						},
+						"description": "Create an issue.\n\nIf authenticated user is not contributor of the project specified by **project_id**, return 401.\n\nFields :\n\n- issue_title (str, required)\n    \n- issue_description (str, required)\n    \n- assignee (int, required)\n    \n- project_id (int, required)\n    \n- priority (str, required)\n    \n- tag (str, required)\n    \n- status (str, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]\n\nstatus : \\[TODO, IN_PROGRESS, FINISHED\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "issues",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								""
+							]
+						},
+						"description": "Retrieve the list of issues."
+					},
+					"response": []
+				},
+				{
+					"name": "issue detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific issue identified by **issue_id**.\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nFields :\n\n- issue_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "issue",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{issue_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{issue_description}}",
+									"type": "text"
+								},
+								{
+									"key": "assignee",
+									"value": "{{assignee}}",
+									"type": "text"
+								},
+								{
+									"key": "project",
+									"value": "{{project_id}}",
+									"type": "text"
+								},
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "{{status}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific issue identified by **issue_id**.\n\nIf authenticated user is not contributor of the project specified by **project_id**, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- issue_title (str, required)\n    \n- issue_description (str, required)\n    \n- assignee (int, required)\n    \n- project_id (int, required)\n    \n- priority (str, required)\n    \n- tag (str, required)\n    \n- status (str, required)\n    \n- issue_id (int, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]\n\nstatus : \\[TODO, IN_PROGRESS, FINISHED\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "issue",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific issue identified by **issue_id**.\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- priority (str, required)\n    \n- tag (str, required)\n    \n- issue_id (int, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "issue",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific issue identified by **issue_id**.\n\nReturn 403 if authenticated user is not author**.**\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nFields :\n\n- issue_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issue",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.id) {\r",
+									"    pm.environment.set(\"issue_id\", response.id);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{issue_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{issue_description}}",
+									"type": "text"
+								},
+								{
+									"key": "assignee",
+									"value": "{{assignee}}",
+									"type": "text"
+								},
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "{{status}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								""
+							]
+						},
+						"description": "Create an issue.\n\nIf authenticated user is not contributor of the project specified by **project_id**, return 401.\n\nFields :\n\n- issue_title (str, required)\n    \n- issue_description (str, required)\n    \n- assignee (int, required)\n    \n- project_id (int, required)\n    \n- priority (str, required)\n    \n- tag (str, required)\n    \n- status (str, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]\n\nstatus : \\[TODO, IN_PROGRESS, FINISHED\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								""
+							]
+						},
+						"description": "Retrieve the list of issues of the project specified by **project_id**.\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nFields :\n\nproject_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issue detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific issue identified by **issue_id** from the project specified by **project_id**.\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nFields :\n\n- issue_id (int, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issue",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "{{issue_title}}",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "{{issue_description}}",
+									"type": "text"
+								},
+								{
+									"key": "assignee",
+									"value": "{{assignee}}",
+									"type": "text"
+								},
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "{{status}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific issue identified by **issue_id**.\n\nIf authenticated user is not contributor of the project specified by **project_id**, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- issue_title (str, required)\n    \n- issue_description (str, required)\n    \n- assignee (int, required)\n    \n- project_id (int, required)\n    \n- priority (str, required)\n    \n- tag (str, required)\n    \n- status (str, required)\n    \n- issue_id (int, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]\n\nstatus : \\[TODO, IN_PROGRESS, FINISHED\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issue",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "priority",
+									"value": "{{priority}}",
+									"type": "text"
+								},
+								{
+									"key": "tag",
+									"value": "{{tag}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Update information of a specific issue identified by **issue_id**.\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- priority (str, required)\n    \n- tag (str, required)\n    \n- issue_id (int, required)\n    \n- project_id (int, required)\n    \n\npriority : \\[LOW, MEDIUM, HIGH\\]\n\ntag : \\[BUG, FEATURE, TASK\\]"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issue",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								""
+							]
+						},
+						"description": "Delete a specific issue identified by **issue_id**.\n\nReturn 403 if authenticated user is not author**.**\n\nIf authenticated user is not contributor of the project of the issue, return 401.\n\nFields :\n\n- issue_id (int, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to interact with issues.\n\nEndpoints :\n\n- GET/POST /api/issues/\n    \n- GET/PUT/PATCH/DELETE /api/issues/{issue_id}/\n    \n- GET/POST /api/projects/{project_id}/issues/\n    \n- GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/\n    \n\nFields :\n\n- issue_title (str, required)\n    \n- issue_description (str, required)\n    \n- assignee (int, required)\n    \n- project_id (int, required)\n    \n- priority (str, required)\n    \n- tag (str, required)\n    \n- status (str, required)\n    \n- issue_id (int, required)"
+		},
+		{
+			"name": "Comments",
+			"item": [
+				{
+					"name": "comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.uuid) {\r",
+									"    pm.environment.set(\"comment_uuid\", response.uuid);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								},
+								{
+									"key": "issue",
+									"value": "{{issue_id}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								""
+							]
+						},
+						"description": "Create a comment.\n\nIf authenticated user is not contributor of the project of the issue specified by **issue_id**, return 401.\n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "comments",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								""
+							]
+						},
+						"description": "Retrieve the list of comments."
+					},
+					"response": []
+				},
+				{
+					"name": "comment detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the comment, return 401.\n\nFields :\n\n- comment_uuid (str, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "comment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								},
+								{
+									"key": "issue",
+									"value": "{{issue_id}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Update information of a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the issue specified by **issue_id**, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)\n    \n- comment_uuid (str, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "comment",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Update information of a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the comment, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_description (str, required)\n    \n- comment_uuid (str, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "comment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Delete a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the comment, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_uuid (str, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"if (response && response.uuid) {\r",
+									"    pm.environment.set(\"comment_uuid\", response.uuid);\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/comments/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								"comments",
+								""
+							]
+						},
+						"description": "Create a comment.\n\nIf authenticated user is not contributor of the project of the issue specified by **issue_id**, return 401.\n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comments",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/comments/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								"comments",
+								""
+							]
+						},
+						"description": "Retrieve the list of comments of the issues specified by **issue_id** in the project specified by **project_id**.\n\nFields:\n\nissue_id (int, required)\n\nproject_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comment detail",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Retrieve detailed information about a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the comment, return 401.\n\nFields :\n\n- comment_uuid (str, required)\n    \n- project_id (int, required)\n    \n- issue_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Update information of a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the issue specified by **issue_id**, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)\n    \n- comment_uuid (str, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comment",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "description",
+									"value": "{{comment_description}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Update information of a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the issue specified by **issue_id**, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)\n    \n- comment_uuid (str, required)\n    \n- project_id (int, required)"
+					},
+					"response": []
+				},
+				{
+					"name": "projects/issues/comment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/projects/{{project_id}}/issues/{{issue_id}}/comments/{{comment_uuid}}/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"projects",
+								"{{project_id}}",
+								"issues",
+								"{{issue_id}}",
+								"comments",
+								"{{comment_uuid}}",
+								""
+							]
+						},
+						"description": "Delete a specific comment identified by **comment_uuid**.\n\nIf authenticated user is not contributor of the project of the comment, return 401.\n\nReturn 403 if authenticated user is not author**.**\n\nFields :\n\n- comment_uuid (str, required)\n    \n- project_id (int, required)\n    \n- issue_id (int, required)"
+					},
+					"response": []
+				}
+			],
+			"description": "Here are the requests to interact with comments.\n\nEndpoints :\n\n- GET/POST /api/comments/\n    \n- GET/PUT/PATCH/DELETE /api/comments/{comment_id}/\n    \n- GET/POST /api/projects/{project_id}/issues/{issue_id}/comments/\n    \n- GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_id}/\n    \n\nFields :\n\n- comment_description (str, required)\n    \n- issue_id (int, required)\n    \n- comment_uuid (str, required)\n    \n- project_id (int, required)"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

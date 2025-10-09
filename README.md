@@ -115,6 +115,8 @@ On an internet browser, go to the address :
 
 ### 4. Endpoints list
 
+The project includes a Postman collection named "Softdesk_postman_collection".
+
 #### Users
 
     GET/POST /api/users/
