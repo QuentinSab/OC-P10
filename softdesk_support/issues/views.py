@@ -60,6 +60,7 @@ class CommentViewSet(viewsets.ModelViewSet):
     filterset_fields = ['author', 'issue']
 
     lookup_field = "uuid"
+    lookup_url_kwarg = "uuid"
 
     def get_queryset(self):
         comments_queryset = Comment.objects.all().select_related("author", "issue__project")
