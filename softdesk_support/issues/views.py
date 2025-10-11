@@ -59,6 +59,8 @@ class CommentViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['author', 'issue']
 
+    lookup_field = "uuid"
+
     def get_queryset(self):
         comments_queryset = Comment.objects.all().select_related("author", "issue__project")
 

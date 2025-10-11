@@ -44,7 +44,7 @@ class Issue(models.Model):
 
 
 class Comment(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
     description = models.TextField()
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="comments")
     issue = models.ForeignKey(Issue, on_delete=models.CASCADE, related_name="comments")
