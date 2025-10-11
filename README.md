@@ -134,7 +134,7 @@ The project includes a Postman collection named "Softdesk_postman_collection".
     GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/
 
     GET/POST /api/projects/{project_id}/issues/{issue_id}/comments/
-    GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_id}/
+    GET/PUT/PATCH/DELETE /api/projects/{project_id}/issues/{issue_id}/comments/{comment_uuid}/
 
 #### Contributors
 
@@ -149,7 +149,7 @@ The project includes a Postman collection named "Softdesk_postman_collection".
 #### Comments
 
     GET/POST /api/comments/
-    GET/PUT/PATCH/DELETE /api/comments/{comment_id}/
+    GET/PUT/PATCH/DELETE /api/comments/{comment_uuid}/
 
 ### 5. Administration interface
 
