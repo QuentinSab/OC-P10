@@ -1,6 +1,6 @@
 # OC-P10
 
-This project is an API built with Django REST Framework that allows users to manage collaborative projects.  
+This project is an API built with Django REST Framework to report and track technical issues that will serve other front-end applications.  
 Users can create projects, add contributors, track issues, and comment on them. 
 
 ## Requirements
